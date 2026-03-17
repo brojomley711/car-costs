@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Car Costs">
+<title>Car Cost Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f5f7; --surface: #ffffff; --surface2: #f2f2f7;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --text: #1c1c1e; --text2: #6e6e73; --text3: #aeaeb2;
+    --blue: #007aff; --green: #34c759; --red: #ff3b30;
+    --orange: #ff9500; --teal: #5ac8fa; --indigo: #5856d6;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000; --surface: #1c1c1e; --surface2: #2c2c2e;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --text: #f2f2f7; --text2: #aeaeb2; --text3: #636366;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
+  .app { max-width: 430px; margin: 0 auto; }
+
+  /* Header */
+  .header { padding: 56px 20px 12px; background: var(--surface); border-bottom: 0.5px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .header .sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+  /* Tab bar */
+  .tabbar { display: flex; background: var(--surface); border-top: 0.5px solid var(--border); position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar-btn { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 6px; border: none; background: none; color: var(--text3); cursor: pointer; font-size: 10px; gap: 3px; }
+  .tabbar-btn.active { color: var(--blue); }
+  .tabbar-btn svg { width: 24px; height: 24px; }
+
+  /* Sections */
+  .section { display: none; padding: 16px 16px 90px; }
+  .section.active { display: block; }
+
+  /* Cards */
+  .card { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .card-title { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+
+  /* Form fields */
+  .field { margin-bottom: 12px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 11px 13px; font-size: 16px;
+    border: 1px solid var(--border2); border-radius: var(--radius-sm);
+    background: var(--surface2); color: var(--text);
+    font-family: inherit; appearance: none; -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--blue); }
+  .field.readonly input { opacity: 0.5; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Buttons */
+  .btn { width: 100%; padding: 14px; font-size: 17px; font-weight: 600; border: none; border-radius: var(--radius-sm); cursor: pointer; margin-top: 6px; font-family: inherit; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-outline { background: none; color: var(--blue); border: 1px solid var(--blue); }
+  .btn-red { background: none; color: var(--red); border: 1px solid var(--red); }
+  .btn:active { opacity: 0.75; }
+
+  /* Metric cards */
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .metric { background: var(--surface); border-radius: var(--radius); padding: 14px; }
+  .metric .m-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 4px; }
+  .metric .m-value { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .metric .m-unit { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+  /* Log items */
+  .log-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
+  .log-item:last-child { border-bottom: none; }
+  .log-item .li-main { font-size: 15px; font-weight: 500; }
+  .log-item .li-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .log-item .li-cost { font-size: 17px; font-weight: 600; }
+  .log-item .li-del { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; padding: 4px 8px; margin-left: 4px; line-height: 1; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-left: 5px; }
+  .b-fuel { background: #e5f0ff; color: #0040cc; }
+  .b-repair { background: #fff0e5; color: #b33a00; }
+  .b-maint { background: #e5fff0; color: #006622; }
+  .b-other { background: var(--surface2); color: var(--text2); }
+  @media (prefers-color-scheme: dark) {
+    .b-fuel { background: #0a2a66; color: #7eb3ff; }
+    .b-repair { background: #4d1a00; color: #ffaa77; }
+    .b-maint { background: #003311; color: #66dd88; }
+  }
+  .empty { text-align: center; padding: 30px 0; color: var(--text3); font-size: 15px; }
+
+  /* Dashboard */
+  .big-total { font-size: 44px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+  .big-year { font-size: 15px; color: var(--text2); margin-top: 4px; margin-bottom: 16px; }
+  .chart-wrap { position: relative; width: 100%; height: 220px; margin: 10px 0 4px; }
+  .chart-wrap-sm { position: relative; width: 100%; height: 180px; margin: 10px 0 4px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--text2); flex-wrap: wrap; margin-top: 6px; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  /* Import */
+  .steps { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; }
+  .sdot { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .sdot-active { background: var(--blue); color: #fff; }
+  .sdot-done { background: var(--green); color: #fff; }
+  .sdot-pending { background: var(--surface2); color: var(--text2); }
+  .sline { flex: 1; height: 1px; background: var(--border2); }
+  .status-box { padding: 12px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-top: 10px; line-height: 1.5; }
+  .s-info { background: #e5f0ff; color: #0040cc; }
+  .s-ok { background: #e5fff0; color: #006622; }
+  .s-err { background: #ffe5e5; color: #b30000; }
+  @media (prefers-color-scheme: dark) {
+    .s-info { background: #0a2a66; color: #7eb3ff; }
+    .s-ok { background: #003311; color: #66dd88; }
+    .s-err { background: #4d0000; color: #ff9999; }
+  }
+  .col-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: center; margin-bottom: 9px; }
+  .col-row label { font-size: 13px; color: var(--text2); }
+  .preview-scroll { overflow-x: auto; margin-top: 10px; -webkit-overflow-scrolling: touch; }
+  table.preview { font-size: 12px; border-collapse: collapse; white-space: nowrap; }
+  table.preview th { padding: 5px 10px; background: var(--surface2); color: var(--text2); font-weight: 500; }
+  table.preview td { padding: 5px 10px; border-top: 0.5px solid var(--border); color: var(--text); }
+  .hint-box { background: var(--surface2); border-radius: var(--radius-sm); padding: 13px; margin-top: 14px; }
+  .hint-box .hint-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .hint-box .hint-body { font-size: 13px; color: var(--text2); line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Car Costs</h1>
+    <div class="sub" id="header-sub">Track fuel, service &amp; yearly spending</div>
+  </div>
+
+  <!-- FUEL -->
+  <div class="section active" id="sec-fuel">
+    <div class="card">
+      <div class="card-title">Add fill-up</div>
+      <div class="field"><label>Date</label><input type="date" id="fuel-date"></div>
+      <div class="row2">
+        <div class="field"><label>Odometer (mi)</label><input type="number" id="fuel-odo" placeholder="45820" inputmode="decimal"></div>
+        <div class="field"><label>Gallons</label><input type="number" id="fuel-gal" step="0.01" placeholder="12.5" inputmode="decimal"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Total cost ($)</label><input type="number" id="fuel-cost" step="0.01" placeholder="48.75" inputmode="decimal"></div>
+        <div class="field readonly"><label>Price / gal</label><input type="number" id="fuel-ppg" step="0.001" readonly placeholder="auto"></div>
+      </div>
+      <button class="btn btn-blue" onclick="addFuel()">Add fill-up</button>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="m-label">Avg economy</div><div class="m-value" id="avg-mpg">—</div><div class="m-unit">MPG</div></div>
+      <div class="metric"><div class="m-label">Fuel this year</div><div class="m-value" id="total-fuel-cost">—</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Fill-up history</div>
+      <div id="fuel-log"><div class="empty">No fill-ups yet</div></div>
+    </div>
+  </div>
+
+  <!-- SERVICE -->
+  <div class="section" id="sec-service">
+    <div class="card">
+      <div class="card-title">Add service / repair</div>
+      <div class="field"><label>Date</label><input type="date" id="maint-date"></div>
+      <div class="field"><label>Type</label>
+        <select id="maint-type">
+          <option value="maintenance">Regular maintenance</option>
+          <option value="repair">Repair</option>
+          <option value="tires">Tires</option>
+          <option value="inspection">Inspection / registration</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Description</label><input type="text" id="maint-desc" placeholder="Oil change, brake pads…"></div>
+      <div class="row2">
+        <div class="field"><label>Odometer (mi)</label><input type="number" id="maint-odo" placeholder="optional" inputmode="decimal"></div>
+        <div class="field"><label>Cost ($)</label><input type="number" id="maint-cost" step="0.01" placeholder="85.00" inputmode="decimal"></div>
+      </div>
+      <button class="btn btn-blue" onclick="addMaint()">Add service</button>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="m-label">Service this year</div><div class="m-value" id="total-maint-cost">—</div></div>
+      <div class="metric"><div class="m-label">Total entries</div><div class="m-value" id="maint-count">0</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Service history</div>
+      <div id="maint-log"><div class="empty">No service entries yet</div></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="section" id="sec-dashboard">
+    <div class="card">
+      <div class="big-total" id="dash-total">$0.00</div>
+      <div class="big-year">Total cost — <span id="dash-year-label">2025</span></div>
+      <div class="field" style="margin:0;"><select id="year-select" onchange="updateDashboard()"></select></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="m-label">Fuel</div><div class="m-value" id="dash-fuel">$0</div></div>
+      <div class="metric"><div class="m-label">Service</div><div class="m-value" id="dash-service">$0</div></div>
+      <div class="metric"><div class="m-label">Cost per mile</div><div class="m-value" id="dash-cpm">—</div><div class="m-unit">$ / mi</div></div>
+      <div class="metric"><div class="m-label">Miles driven</div><div class="m-value" id="dash-miles">—</div><div class="m-unit">this year</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Monthly spending</div>
+      <div class="chart-wrap"><canvas id="monthly-chart"></canvas></div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#007aff;"></span>Fuel</span>
+        <span><span class="legend-dot" style="background:#34c759;"></span>Service</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Where the money goes</div>
+      <div class="chart-wrap-sm"><canvas id="pie-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- IMPORT -->
+  <div class="section" id="sec-import">
+    <div class="card">
+      <div class="card-title">Import from Google Sheets</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.6;">Paste a public share link to your Google Sheet. Your sheet must be set to <strong>Anyone with the link can view</strong>.</p>
+
+      <div class="steps">
+        <div class="sdot sdot-active" id="sdot1">1</div>
+        <div class="sline"></div>
+        <div class="sdot sdot-pending" id="sdot2">2</div>
+        <div class="sline"></div>
+        <div class="sdot sdot-pending" id="sdot3">3</div>
+      </div>
+
+      <div id="step1">
+        <div class="field"><label>Google Sheets link</label>
+          <textarea id="sheet-url" rows="3" placeholder="https://docs.google.com/spreadsheets/d/…" style="font-size:14px;"></textarea>
+        </div>
+        <button class="btn btn-blue" onclick="fetchSheet()">Fetch sheet data</button>
+        <div id="fetch-status"></div>
+        <div class="hint-box">
+          <div class="hint-title">How to share your sheet</div>
+          <div class="hint-body">
+            1. Open your sheet in Google Sheets<br>
+            2. Tap <strong>Share</strong> (top right)<br>
+            3. Tap <strong>Change to anyone with the link</strong><br>
+            4. Copy the link and paste it above
+          </div>
+        </div>
+      </div>
+
+      <div id="step2" style="display:none;">
+        <p style="font-size:14px;color:var(--text2);margin-bottom:14px;line-height:1.5;">Match your sheet's columns to the right fields. The app has made its best guesses — adjust as needed.</p>
+        <div id="col-mappings"></div>
+        <div id="preview-area"></div>
+        <div class="row2" style="margin-top:12px;">
+          <button class="btn btn-outline" onclick="resetImport()">Back</button>
+          <button class="btn btn-blue" onclick="runImport()">Import</button>
+        </div>
+      </div>
+
+      <div id="step3" style="display:none;">
+        <div class="status-box s-ok" id="import-result"></div>
+        <button class="btn btn-outline" style="margin-top:12px;" onclick="resetImport()">Import another sheet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data management</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:12px;">Remove all fuel and service data stored on this device.</p>
+      <button class="btn btn-red" onclick="clearAll()">Clear all data</button>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <button class="tabbar-btn active" id="tb-fuel" onclick="showSection('fuel',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 22V8l7-6 7 6v14"/><path d="M9 22v-6h4v6"/><path d="M17 8h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><line x1="17" y1="13" x2="17" y2="22"/></svg>
+      Fuel
+    </button>
+    <button class="tabbar-btn" id="tb-service" onclick="showSection('service',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      Service
+    </button>
+    <button class="tabbar-btn" id="tb-dashboard" onclick="showSection('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="tabbar-btn" id="tb-import" onclick="showSection('import',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Import
+    </button>
+  </div>
+</div>
+
+<script>
+let fuelLog = [], maintLog = [];
+try { fuelLog = JSON.parse(localStorage.getItem('cct_fuel') || '[]'); } catch(e){}
+try { maintLog = JSON.parse(localStorage.getItem('cct_maint') || '[]'); } catch(e){}
+let parsedRows = [], parsedHeaders = [];
+let monthlyChart = null, pieChart = null;
+
+function save() {
+  try { localStorage.setItem('cct_fuel', JSON.stringify(fuelLog)); localStorage.setItem('cct_maint', JSON.stringify(maintLog)); } catch(e){}
+}
+
+function today() { return new Date().toISOString().split('T')[0]; }
+document.getElementById('fuel-date').value = today();
+document.getElementById('maint-date').value = today();
+
+document.getElementById('fuel-cost').addEventListener('input', calcPPG);
+document.getElementById('fuel-gal').addEventListener('input', calcPPG);
+function calcPPG() {
+  const c = parseFloat(document.getElementById('fuel-cost').value);
+  const g = parseFloat(document.getElementById('fuel-gal').value);
+  document.getElementById('fuel-ppg').value = (c && g) ? (c/g).toFixed(3) : '';
+}
+
+function showSection(name, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tabbar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'dashboard') updateDashboard();
+}
+
+function addFuel() {
+  const date = document.getElementById('fuel-date').value;
+  const odo = parseFloat(document.getElementById('fuel-odo').value);
+  const gal = parseFloat(document.getElementById('fuel-gal').value);
+  const cost = parseFloat(document.getElementById('fuel-cost').value);
+  if (!date || isNaN(odo) || isNaN(gal) || isNaN(cost)) { alert('Please fill in date, odometer, gallons, and cost.'); return; }
+  fuelLog.push({ date, odo, gal, cost });
+  fuelLog.sort((a,b) => a.date.localeCompare(b.date));
+  save(); renderFuelLog(); updateFuelStats();
+  ['fuel-odo','fuel-gal','fuel-cost','fuel-ppg'].forEach(id => document.getElementById(id).value = '');
+}
+
+function addMaint() {
+  const date = document.getElementById('maint-date').value;
+  const type = document.getElementById('maint-type').value;
+  const desc = document.getElementById('maint-desc').value.trim();
+  const cost = parseFloat(document.getElementById('maint-cost').value);
+  const odoRaw = document.getElementById('maint-odo').value;
+  if (!date || !desc || isNaN(cost)) { alert('Please fill in date, description, and cost.'); return; }
+  maintLog.push({ date, type, desc, cost, odo: odoRaw ? parseFloat(odoRaw) : null });
+  maintLog.sort((a,b) => a.date.localeCompare(b.date));
+  save(); renderMaintLog(); updateMaintStats();
+  ['maint-desc','maint-cost','maint-odo'].forEach(id => document.getElementById(id).value = '');
+}
+
+function deleteFuel(i) { if(confirm('Remove this fill-up?')) { fuelLog.splice(i,1); save(); renderFuelLog(); updateFuelStats(); } }
+function deleteMaint(i) { if(confirm('Remove this entry?')) { maintLog.splice(i,1); save(); renderMaintLog(); updateMaintStats(); } }
+
+function $$(n) { return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(d) { if(!d) return ''; const p=d.split('-'); return p.length===3 ? `${p[1]}/${p[2]}/${p[0]}` : d; }
+
+const typeClass = { maintenance:'b-maint', repair:'b-repair', tires:'b-maint', inspection:'b-other', other:'b-other', fuel:'b-fuel' };
+
+function renderFuelLog() {
+  const el = document.getElementById('fuel-log');
+  if (!fuelLog.length) { el.innerHTML='<div class="empty">No fill-ups yet</div>'; return; }
+  el.innerHTML = [...fuelLog].reverse().map((f,ri) => {
+    const i = fuelLog.length-1-ri;
+    const ppg = f.gal > 0 ? (f.cost/f.gal).toFixed(3) : '—';
+    return `<div class="log-item">
+      <div>
+        <div class="li-main">${Number(f.odo).toLocaleString()} mi <span class="badge b-fuel">$${ppg}/gal</span></div>
+        <div class="li-sub">${fmtDate(f.date)} · ${Number(f.gal).toFixed(2)} gal</div>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <div class="li-cost">${$$(f.cost)}</div>
+        <button class="li-del" onclick="deleteFuel(${i})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMaintLog() {
+  const el = document.getElementById('maint-log');
+  if (!maintLog.length) { el.innerHTML='<div class="empty">No service entries yet</div>'; return; }
+  el.innerHTML = [...maintLog].reverse().map((m,ri) => {
+    const i = maintLog.length-1-ri;
+    return `<div class="log-item">
+      <div>
+        <div class="li-main">${m.desc} <span class="badge ${typeClass[m.type]||'b-other'}">${m.type}</span></div>
+        <div class="li-sub">${fmtDate(m.date)}${m.odo ? ' · '+Number(m.odo).toLocaleString()+' mi' : ''}</div>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <div class="li-cost">${$$(m.cost)}</div>
+        <button class="li-del" onclick="deleteMaint(${i})">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateFuelStats() {
+  const yr = new Date().getFullYear().toString();
+  const yf = fuelLog.filter(f => f.date.startsWith(yr));
+  document.getElementById('total-fuel-cost').textContent = yf.length ? $$(yf.reduce((s,f)=>s+f.cost,0)) : '—';
+  if (fuelLog.length >= 2) {
+    const sorted = [...fuelLog].sort((a,b)=>a.date.localeCompare(b.date));
+    let mi=0,gal=0;
+    for (let i=1;i<sorted.length;i++) { const m=sorted[i].odo-sorted[i-1].odo; if(m>0){mi+=m;gal+=sorted[i].gal;} }
+    document.getElementById('avg-mpg').textContent = gal>0 ? (mi/gal).toFixed(1) : '—';
+  } else { document.getElementById('avg-mpg').textContent='—'; }
+}
+
+function updateMaintStats() {
+  const yr = new Date().getFullYear().toString();
+  const ym = maintLog.filter(m => m.date.startsWith(yr));
+  document.getElementById('total-maint-cost').textContent = ym.length ? $$(ym.reduce((s,m)=>s+m.cost,0)) : '—';
+  document.getElementById('maint-count').textContent = maintLog.length;
+}
+
+function getYears() {
+  const y = new Set();
+  fuelLog.forEach(f=>y.add(f.date.split('-')[0]));
+  maintLog.forEach(m=>y.add(m.date.split('-')[0]));
+  if (!y.size) y.add(new Date().getFullYear().toString());
+  return [...y].sort().reverse();
+}
+
+function updateDashboard() {
+  const sel = document.getElementById('year-select');
+  const years = getYears();
+  const cur = sel.value;
+  sel.innerHTML = years.map(y=>`<option value="${y}"${y===cur?'selected':''}>${y}</option>`).join('');
+  const year = sel.value || years[0];
+  document.getElementById('dash-year-label').textContent = year;
+  const yf = fuelLog.filter(f=>f.date.startsWith(year));
+  const ym = maintLog.filter(m=>m.date.startsWith(year));
+  const ft = yf.reduce((s,f)=>s+f.cost,0);
+  const mt = ym.reduce((s,m)=>s+m.cost,0);
+  const gt = ft+mt;
+  document.getElementById('dash-total').textContent = $$(gt);
+  document.getElementById('dash-fuel').textContent = $$(ft);
+  document.getElementById('dash-service').textContent = $$(mt);
+  const sortedF = [...yf].sort((a,b)=>a.date.localeCompare(b.date));
+  if (sortedF.length>=2) {
+    const mi = sortedF[sortedF.length-1].odo - sortedF[0].odo;
+    document.getElementById('dash-miles').textContent = mi>0 ? mi.toLocaleString() : '—';
+    document.getElementById('dash-cpm').textContent = (mi>0&&gt>0) ? (gt/mi).toFixed(2) : '—';
+  } else { document.getElementById('dash-miles').textContent='—'; document.getElementById('dash-cpm').textContent='—'; }
+
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fb=new Array(12).fill(0), mb=new Array(12).fill(0);
+  yf.forEach(f=>{fb[parseInt(f.date.split('-')[1])-1]+=f.cost;});
+  ym.forEach(m=>{mb[parseInt(m.date.split('-')[1])-1]+=m.cost;});
+
+  if (monthlyChart) monthlyChart.destroy();
+  monthlyChart = new Chart(document.getElementById('monthly-chart'),{
+    type:'bar',
+    data:{labels:months,datasets:[{label:'Fuel',data:fb,backgroundColor:'#007aff',borderRadius:4},{label:'Service',data:mb,backgroundColor:'#34c759',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11},autoSkip:false,maxRotation:0}},y:{stacked:true,ticks:{font:{size:11},callback:v=>'$'+Math.round(v)}}}}
+  });
+
+  if (pieChart) pieChart.destroy();
+  if (gt > 0) {
+    const byType={};
+    ym.forEach(m=>{byType[m.type]=(byType[m.type]||0)+m.cost;});
+    const labels=['Fuel',...Object.keys(byType)];
+    const data=[ft,...Object.values(byType)];
+    const colors=['#007aff','#34c759','#ff9500','#ff3b30','#5856d6','#5ac8fa'];
+    pieChart = new Chart(document.getElementById('pie-chart'),{
+      type:'doughnut',
+      data:{labels,datasets:[{data,backgroundColor:colors.slice(0,labels.length),borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:12},boxWidth:12,padding:10}},tooltip:{callbacks:{label:ctx=>` ${$$(ctx.raw)} (${Math.round(ctx.raw/gt*100)}%)`}}}}
+    });
+  }
+}
+
+// ---- IMPORT ----
+function sheetToCsvUrl(url) {
+  const m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (!m) return null;
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv`;
+}
+
+async function fetchSheet() {
+  const raw = document.getElementById('sheet-url').value.trim();
+  const csvUrl = sheetToCsvUrl(raw);
+  const statusEl = document.getElementById('fetch-status');
+  if (!csvUrl) { statusEl.innerHTML='<div class="status-box s-err">Could not parse that URL. Make sure it\'s a Google Sheets link.</div>'; return; }
+  statusEl.innerHTML='<div class="status-box s-info">Fetching your sheet…</div>';
+  try {
+    const res = await fetch(csvUrl);
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    if (rows.length < 2) throw new Error('Sheet appears to be empty.');
+    parsedHeaders = rows[0];
+    parsedRows = rows.slice(1).filter(r => r.some(c => c.trim()));
+    statusEl.innerHTML='';
+    setStep(2);
+    buildMapper();
+  } catch(e) {
+    statusEl.innerHTML=`<div class="status-box s-err">Could not fetch sheet. Make sure sharing is set to "Anyone with the link can view."<br><br><small>${e.message}</small></div>`;
+  }
+}
+
+function parseCSV(text) {
+  const rows=[]; let row=[],cell='',inQ=false;
+  for (let i=0;i<text.length;i++) {
+    const c=text[i];
+    if(inQ){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')inQ=false;else cell+=c;}
+    else{if(c==='"')inQ=true;else if(c===','){row.push(cell.trim());cell='';}else if(c==='\n'||(c==='\r'&&text[i+1]==='\n')){if(c==='\r')i++;row.push(cell.trim());rows.push(row);row=[];cell='';}else cell+=c;}
+  }
+  if(cell||row.length){row.push(cell.trim());rows.push(row);}
+  return rows;
+}
+
+const FIELDS=[
+  {key:'date',label:'Date',required:true},
+  {key:'type',label:'Type (fuel / maintenance / repair…)',required:false},
+  {key:'desc',label:'Description / notes',required:false},
+  {key:'odo',label:'Odometer (mi)',required:false},
+  {key:'gallons',label:'Gallons (fuel only)',required:false},
+  {key:'cost',label:'Cost ($)',required:true},
+];
+
+function guessCol(key,hdrs) {
+  const h=hdrs.map(x=>x.toLowerCase());
+  const map={date:['date','day','fill date','service date','when'],type:['type','category','kind','entry type'],desc:['description','desc','notes','note','detail','service','what','item'],odo:['odometer','odo','mileage','miles','odometer reading'],gallons:['gallons','gal','volume','liters','litres','qty'],cost:['cost','amount','price','total','paid','$','dollars','spent']};
+  for(const g of(map[key]||[])){const idx=h.findIndex(x=>x.includes(g));if(idx>=0)return idx;}
+  return -1;
+}
+
+function buildMapper() {
+  const c=document.getElementById('col-mappings');
+  c.innerHTML='<div style="font-size:13px;font-weight:600;margin-bottom:12px;">Map your columns</div>';
+  FIELDS.forEach(f=>{
+    const g=guessCol(f.key,parsedHeaders);
+    const opts=parsedHeaders.map((h,i)=>`<option value="${i}"${i===g?'selected':''}>${h}</option>`).join('');
+    c.innerHTML+=`<div class="col-row"><label>${f.label}${f.required?' *':''}</label><select id="map-${f.key}"><option value="-1">— skip —</option>${opts}</select></div>`;
+  });
+  c.innerHTML+='<div style="font-size:12px;color:var(--text2);margin-top:4px;">* required</div>';
+  buildPreview();
+}
+
+function buildPreview() {
+  const area=document.getElementById('preview-area');
+  const sample=parsedRows.slice(0,3);
+  if(!sample.length)return;
+  area.innerHTML=`<div style="font-size:13px;font-weight:600;margin:16px 0 8px;">Preview (first 3 rows)</div><div class="preview-scroll"><table class="preview"><thead><tr>${parsedHeaders.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${sample.map(r=>`<tr>${parsedHeaders.map((_,i)=>`<td>${r[i]||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function getMap() {
+  const m={};
+  FIELDS.forEach(f=>{const el=document.getElementById('map-'+f.key);m[f.key]=el?parseInt(el.value):-1;});
+  return m;
+}
+
+function parseFlexDate(s) {
+  if(!s)return null; s=s.trim();
+  let d=new Date(s); if(!isNaN(d))return d.toISOString().split('T')[0];
+  const p=s.split(/[\/\-\.]/);
+  if(p.length===3){let[a,b,c]=p.map(Number);
+    if(a>31)return`${String(a).padStart(4,'0')}-${String(b).padStart(2,'0')}-${String(c).padStart(2,'0')}`;
+    if(c>31)return`${String(c).padStart(4,'0')}-${String(a).padStart(2,'0')}-${String(b).padStart(2,'0')}`;}
+  return null;
+}
+
+function guessType(tv,dv) {
+  const t=(tv||'').toLowerCase(), d=(dv||'').toLowerCase();
+  if(t.includes('fuel')||t.includes('gas')||t.includes('petrol')||d.includes('fuel')||d.includes('gas')||d.includes('fill'))return'fuel';
+  if(t.includes('repair')||d.includes('repair'))return'repair';
+  if(t.includes('tire')||d.includes('tire'))return'tires';
+  if(t.includes('inspect')||t.includes('registr'))return'inspection';
+  if(t.includes('maint')||t.includes('service')||t.includes('oil'))return'maintenance';
+  return null;
+}
+
+function runImport() {
+  const m=getMap();
+  if(m.date<0){alert('Please map the Date column.');return;}
+  if(m.cost<0){alert('Please map the Cost column.');return;}
+  let fa=0,ma=0,sk=0;
+  parsedRows.forEach(row=>{
+    const date=parseFlexDate(row[m.date]||'');
+    const cost=parseFloat((row[m.cost]||'').replace(/[$,]/g,''));
+    if(!date||isNaN(cost)||cost<=0){sk++;return;}
+    const tv=m.type>=0?row[m.type]||'':'';
+    const dv=m.desc>=0?row[m.desc]||'':'';
+    const gal=parseFloat(m.gallons>=0?row[m.gallons]||'':'');
+    const odo=parseFloat((m.odo>=0?row[m.odo]||'':'').replace(/,/g,''));
+    const et=guessType(tv,dv);
+    if(et==='fuel'||(!et&&!isNaN(gal)&&gal>0)){
+      fuelLog.push({date,odo:isNaN(odo)?0:odo,gal:isNaN(gal)?0:gal,cost});fa++;
+    } else {
+      maintLog.push({date,type:et||'other',desc:dv||tv||'Imported entry',cost,odo:isNaN(odo)?null:odo});ma++;
+    }
+  });
+  fuelLog.sort((a,b)=>a.date.localeCompare(b.date));
+  maintLog.sort((a,b)=>a.date.localeCompare(b.date));
+  save(); renderFuelLog(); renderMaintLog(); updateFuelStats(); updateMaintStats();
+  document.getElementById('import-result').textContent=`Done! Imported ${fa} fuel fill-up${fa!==1?'s':''} and ${ma} service entr${ma!==1?'ies':'y'}.${sk>0?' '+sk+' rows skipped (missing date or cost).':''}`;
+  setStep(3);
+}
+
+function setStep(n) {
+  [1,2,3].forEach(i=>{
+    document.getElementById('step'+i).style.display=i===n?'block':'none';
+    const dot=document.getElementById('sdot'+i);
+    if(i<n){dot.className='sdot sdot-done';dot.textContent='✓';}
+    else if(i===n){dot.className='sdot sdot-active';dot.textContent=i;}
+    else{dot.className='sdot sdot-pending';dot.textContent=i;}
+  });
+}
+
+function resetImport() {
+  document.getElementById('sheet-url').value='';
+  document.getElementById('fetch-status').innerHTML='';
+  parsedRows=[]; parsedHeaders=[];
+  setStep(1);
+}
+
+function clearAll() {
+  if(!confirm('Clear ALL fuel and service data? This cannot be undone.'))return;
+  fuelLog=[]; maintLog=[]; save();
+  renderFuelLog(); renderMaintLog(); updateFuelStats(); updateMaintStats();
+}
+
+renderFuelLog(); renderMaintLog(); updateFuelStats(); updateMaintStats(); updateDashboard();
+</script>
+</body>
+</html>

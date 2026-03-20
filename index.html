@@ -2,228 +2,698 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Car Costs">
-<title>Car Cost Tracker</title>
+<title>Car Costs</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #f5f5f7; --surface: #ffffff; --surface2: #f2f2f7;
-    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
-    --text: #1c1c1e; --text2: #6e6e73; --text3: #aeaeb2;
-    --blue: #007aff; --green: #34c759; --red: #ff3b30;
-    --orange: #ff9500; --teal: #5ac8fa; --indigo: #5856d6;
-    --radius: 12px; --radius-sm: 8px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000; --surface: #1c1c1e; --surface2: #2c2c2e;
-      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
-      --text: #f2f2f7; --text2: #aeaeb2; --text3: #636366;
-    }
-  }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
-  .app { max-width: 430px; margin: 0 auto; }
+:root {
+  --bg:       #0d1117;
+  --bg2:      #161b22;
+  --bg3:      #1c2333;
+  --navy:     #0d1117;
+  --teal:     #00e5c8;
+  --teal-dim: #00a896;
+  --yellow:   #f5d020;
+  --pink:     #ff6eb4;
+  --purple:   #a855f7;
+  --green:    #39ff14;
+  --red:      #ff4444;
+  --orange:   #ff8c00;
+  --white:    #e8eaf0;
+  --muted:    #8892a4;
+  --border:   #2a3348;
+  --px: 3px; /* pixel border unit */
+}
 
-  /* Header */
-  .header { padding: 56px 20px 12px; background: var(--surface); border-bottom: 0.5px solid var(--border); position: sticky; top: 0; z-index: 10; }
-  .header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
-  .header .sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* Tab bar */
-  .tabbar { display: flex; background: var(--surface); border-top: 0.5px solid var(--border); position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
-  .tabbar-btn { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 6px; border: none; background: none; color: var(--text3); cursor: pointer; font-size: 10px; gap: 3px; }
-  .tabbar-btn.active { color: var(--blue); }
-  .tabbar-btn svg { width: 24px; height: 24px; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  /* subtle dot-grid background */
+  background-image: radial-gradient(circle, #1e2a3a 1px, transparent 1px);
+  background-size: 24px 24px;
+}
 
-  /* Sections */
-  .section { display: none; padding: 16px 16px 90px; }
-  .section.active { display: block; }
+.app { max-width: 430px; margin: 0 auto; padding-bottom: 90px; }
 
-  /* Cards */
-  .card { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
-  .card-title { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+/* ── PIXEL FONT UTILITY ── */
+.px-font {
+  font-family: 'Press Start 2P', monospace;
+}
 
-  /* Form fields */
-  .field { margin-bottom: 12px; }
-  .field label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
-  .field input, .field select, .field textarea {
-    width: 100%; padding: 11px 13px; font-size: 16px;
-    border: 1px solid var(--border2); border-radius: var(--radius-sm);
-    background: var(--surface2); color: var(--text);
-    font-family: inherit; appearance: none; -webkit-appearance: none;
-  }
-  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--blue); }
-  .field.readonly input { opacity: 0.5; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* ── HEADER ── */
+.header {
+  background: var(--bg);
+  padding: 52px 18px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: var(--px) solid var(--teal);
+  box-shadow: 0 var(--px) 0 var(--teal-dim), 0 4px 20px rgba(0,229,200,0.15);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-icon {
+  width: 38px; height: 38px;
+  background: var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  /* pixel-art style: stepped corners */
+  clip-path: polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px);
+}
+.header h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  color: var(--teal);
+  letter-spacing: 1px;
+  line-height: 1.4;
+  text-shadow: 2px 2px 0 rgba(0,229,200,0.2);
+}
+.header .sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: 0.3px;
+}
 
-  /* Buttons */
-  .btn { width: 100%; padding: 14px; font-size: 17px; font-weight: 600; border: none; border-radius: var(--radius-sm); cursor: pointer; margin-top: 6px; font-family: inherit; }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-outline { background: none; color: var(--blue); border: 1px solid var(--blue); }
-  .btn-red { background: none; color: var(--red); border: 1px solid var(--red); }
-  .btn:active { opacity: 0.75; }
+/* ── PIXEL BORDER MIXIN — double-line retro frame ── */
+.px-box {
+  background: var(--bg2);
+  border: var(--px) solid var(--border);
+  outline: var(--px) solid var(--bg);
+  outline-offset: calc(-1 * var(--px) * 2);
+  position: relative;
+  margin-bottom: 14px;
+  padding: 16px;
+}
 
-  /* Metric cards */
-  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .metric { background: var(--surface); border-radius: var(--radius); padding: 14px; }
-  .metric .m-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 4px; }
-  .metric .m-value { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
-  .metric .m-unit { font-size: 12px; color: var(--text2); margin-top: 1px; }
+/* colored top accent stripe */
+.px-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent, var(--teal));
+  opacity: 0.8;
+}
 
-  /* Log items */
-  .log-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
-  .log-item:last-child { border-bottom: none; }
-  .log-item .li-main { font-size: 15px; font-weight: 500; }
-  .log-item .li-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
-  .log-item .li-cost { font-size: 17px; font-weight: 600; }
-  .log-item .li-del { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; padding: 4px 8px; margin-left: 4px; line-height: 1; }
-  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-left: 5px; }
-  .b-fuel { background: #e5f0ff; color: #0040cc; }
-  .b-repair { background: #fff0e5; color: #b33a00; }
-  .b-maint { background: #e5fff0; color: #006622; }
-  .b-other { background: var(--surface2); color: var(--text2); }
-  @media (prefers-color-scheme: dark) {
-    .b-fuel { background: #0a2a66; color: #7eb3ff; }
-    .b-repair { background: #4d1a00; color: #ffaa77; }
-    .b-maint { background: #003311; color: #66dd88; }
-  }
-  .empty { text-align: center; padding: 30px 0; color: var(--text3); font-size: 15px; }
+/* ── SECTION LABELS ── */
+.section-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--accent, var(--teal));
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent, var(--teal)), transparent);
+  opacity: 0.4;
+}
 
-  /* Dashboard */
-  .big-total { font-size: 44px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
-  .big-year { font-size: 15px; color: var(--text2); margin-top: 4px; margin-bottom: 16px; }
-  .chart-wrap { position: relative; width: 100%; height: 220px; margin: 10px 0 4px; }
-  .chart-wrap-sm { position: relative; width: 100%; height: 180px; margin: 10px 0 4px; }
-  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--text2); flex-wrap: wrap; margin-top: 6px; }
-  .legend span { display: flex; align-items: center; gap: 5px; }
-  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+/* ── TAB BAR ── */
+.tabbar {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: var(--bg2);
+  border-top: var(--px) solid var(--teal);
+  box-shadow: 0 calc(-1 * var(--px)) 0 var(--teal-dim);
+  display: flex;
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar-btn {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 4px 8px;
+  border: none; background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  gap: 5px;
+  letter-spacing: 0.5px;
+  transition: color 0.15s;
+  position: relative;
+}
+.tabbar-btn svg { width: 20px; height: 20px; }
+.tabbar-btn.active { color: var(--teal); }
+.tabbar-btn.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 3px;
+  background: var(--teal);
+  box-shadow: 0 0 8px var(--teal);
+}
 
-  /* Import */
-  .steps { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; }
-  .sdot { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
-  .sdot-active { background: var(--blue); color: #fff; }
-  .sdot-done { background: var(--green); color: #fff; }
-  .sdot-pending { background: var(--surface2); color: var(--text2); }
-  .sline { flex: 1; height: 1px; background: var(--border2); }
-  .status-box { padding: 12px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-top: 10px; line-height: 1.5; }
-  .s-info { background: #e5f0ff; color: #0040cc; }
-  .s-ok { background: #e5fff0; color: #006622; }
-  .s-err { background: #ffe5e5; color: #b30000; }
-  @media (prefers-color-scheme: dark) {
-    .s-info { background: #0a2a66; color: #7eb3ff; }
-    .s-ok { background: #003311; color: #66dd88; }
-    .s-err { background: #4d0000; color: #ff9999; }
-  }
-  .col-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: center; margin-bottom: 9px; }
-  .col-row label { font-size: 13px; color: var(--text2); }
-  .preview-scroll { overflow-x: auto; margin-top: 10px; -webkit-overflow-scrolling: touch; }
-  table.preview { font-size: 12px; border-collapse: collapse; white-space: nowrap; }
-  table.preview th { padding: 5px 10px; background: var(--surface2); color: var(--text2); font-weight: 500; }
-  table.preview td { padding: 5px 10px; border-top: 0.5px solid var(--border); color: var(--text); }
-  .hint-box { background: var(--surface2); border-radius: var(--radius-sm); padding: 13px; margin-top: 14px; }
-  .hint-box .hint-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-  .hint-box .hint-body { font-size: 13px; color: var(--text2); line-height: 1.7; }
+/* ── SECTIONS ── */
+.section { display: none; padding: 14px; }
+.section.active { display: block; }
+
+/* ── FIELDS ── */
+.field { margin-bottom: 12px; }
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 5px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 16px;
+  font-family: inherit;
+  background: var(--bg3);
+  color: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(0,229,200,0.15);
+}
+.field.readonly input { opacity: 0.45; cursor: not-allowed; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── BUTTONS — clear pixel-art style ── */
+.btn {
+  width: 100%;
+  padding: 14px 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border: 3px solid;
+  cursor: pointer;
+  margin-top: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: transform 0.08s, box-shadow 0.08s;
+  position: relative;
+  /* pixel shadow — makes buttons look raised */
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+/* Primary CTA — teal fill */
+.btn-primary {
+  background: var(--teal);
+  color: var(--navy);
+  border-color: var(--teal-dim);
+  font-size: 11px;
+}
+.btn-primary:hover { box-shadow: 4px 4px 0 rgba(0,0,0,0.5), 0 0 16px rgba(0,229,200,0.4); }
+
+/* Secondary — outline */
+.btn-secondary {
+  background: transparent;
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+/* Scan / camera — yellow */
+.btn-scan {
+  background: var(--yellow);
+  color: var(--navy);
+  border-color: #c8aa00;
+  font-size: 11px;
+}
+.btn-scan:hover { box-shadow: 4px 4px 0 rgba(0,0,0,0.5), 0 0 16px rgba(245,208,32,0.4); }
+
+/* Danger */
+.btn-danger {
+  background: transparent;
+  color: var(--red);
+  border-color: var(--red);
+}
+
+/* Pink accent */
+.btn-pink {
+  background: transparent;
+  color: var(--pink);
+  border-color: var(--pink);
+}
+
+/* ── METRIC CARDS ── */
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.metric {
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  padding: 14px 12px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.metric::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent, var(--teal));
+  opacity: 0.5;
+}
+.metric .m-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.metric .m-value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  color: var(--teal);
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(0,229,200,0.4);
+}
+.metric .m-unit {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+/* ── BIG TOTAL ── */
+.hero-card {
+  background: var(--bg2);
+  border: 3px solid var(--teal);
+  padding: 20px 16px 16px;
+  margin-bottom: 14px;
+  text-align: center;
+  position: relative;
+  box-shadow: 6px 6px 0 rgba(0,229,200,0.1);
+}
+.hero-eyebrow {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--muted);
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+.hero-total {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 32px;
+  color: var(--yellow);
+  text-shadow: 0 0 24px rgba(245,208,32,0.5), 3px 3px 0 rgba(0,0,0,0.5);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.hero-year {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+/* ── LOG ITEMS ── */
+.log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.log-item:last-child { border-bottom: none; }
+.log-left { flex: 1; min-width: 0; }
+.log-item .li-main { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.log-item .li-sub  { font-size: 11px; color: var(--muted); }
+.log-item .li-cost { font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--green); text-shadow: 0 0 8px rgba(57,255,20,0.3); white-space: nowrap; }
+.log-item .li-del  { background: none; border: none; color: var(--red); font-size: 18px; cursor: pointer; padding: 4px 6px; line-height: 1; opacity: 0.6; flex-shrink: 0; }
+.log-item .li-del:hover { opacity: 1; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  margin-left: 5px;
+  border: 1px solid;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+.b-fuel   { color: var(--yellow); border-color: var(--yellow); background: rgba(245,208,32,0.08); }
+.b-repair { color: var(--red);    border-color: var(--red);    background: rgba(255,68,68,0.08); }
+.b-maint  { color: var(--teal);   border-color: var(--teal);   background: rgba(0,229,200,0.08); }
+.b-other  { color: var(--muted);  border-color: var(--border); }
+
+.empty {
+  text-align: center;
+  padding: 28px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.empty-icon { font-size: 28px; display: block; margin-bottom: 8px; opacity: 0.4; }
+
+/* ── SCANNER ── */
+.scan-zone {
+  border: 3px dashed var(--yellow);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  background: rgba(245,208,32,0.03);
+  transition: background 0.15s, border-color 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.scan-zone:active { background: rgba(245,208,32,0.08); border-color: var(--teal); }
+/* animated scan line */
+.scan-zone::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+  animation: scan 2.5s linear infinite;
+  opacity: 0.6;
+}
+@keyframes scan { 0%{top:-5%} 100%{top:105%} }
+
+.scan-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--yellow);
+  margin-bottom: 6px;
+  display: block;
+}
+.scan-sub { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.scan-preview { width: 100%; margin-top: 12px; display: none; border: 2px solid var(--yellow); max-height: 200px; object-fit: cover; }
+.scan-preview.show { display: block; }
+#camera-input { display: none; }
+
+.ai-msg {
+  padding: 11px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 10px 0 4px;
+  display: none;
+  border-left: 4px solid;
+}
+.ai-msg.show { display: block; }
+.ai-working { color: var(--yellow); border-color: var(--yellow); background: rgba(245,208,32,0.06); animation: blink-op 1.1s ease-in-out infinite; }
+.ai-ok      { color: var(--green);  border-color: var(--green);  background: rgba(57,255,20,0.06); }
+.ai-fail    { color: var(--red);    border-color: var(--red);    background: rgba(255,68,68,0.06); }
+@keyframes blink-op { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.filled input {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 0 3px rgba(57,255,20,0.15) !important;
+}
+
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 16px 0 6px;
+  font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase;
+}
+.divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+
+.setup-notice {
+  background: rgba(245,208,32,0.06);
+  border: 2px solid rgba(245,208,32,0.3);
+  border-left: 4px solid var(--yellow);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: #c8a800;
+  line-height: 1.7;
+}
+.setup-notice strong { color: var(--yellow); font-weight: 700; }
+
+/* ── CHARTS ── */
+.chart-wrap    { position: relative; width: 100%; height: 200px; margin: 10px 0 6px; }
+.chart-wrap-sm { position: relative; width: 100%; height: 170px; margin: 10px 0 6px; }
+.chart-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 6px; }
+.chart-legend span { display: flex; align-items: center; gap: 6px; }
+.l-dot { width: 10px; height: 10px; display: inline-block; }
+
+/* ── IMPORT ── */
+.steps { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.sdot {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Press Start 2P', monospace; font-size: 10px;
+  flex-shrink: 0;
+  border: 2px solid;
+}
+.sdot-active  { background: var(--teal); color: var(--navy); border-color: var(--teal); box-shadow: 0 0 10px rgba(0,229,200,0.4); }
+.sdot-done    { background: var(--green); color: var(--navy); border-color: var(--green); }
+.sdot-pending { background: transparent; color: var(--muted); border-color: var(--border); }
+.sline { flex:1; height:2px; background: var(--border); }
+.sbox  { padding: 11px 14px; font-size: 12px; margin-top: 10px; line-height: 1.6; border-left: 4px solid; }
+.s-info { color: var(--teal);  border-color: var(--teal);  background: rgba(0,229,200,0.06); }
+.s-ok   { color: var(--green); border-color: var(--green); background: rgba(57,255,20,0.06); }
+.s-err  { color: var(--red);   border-color: var(--red);   background: rgba(255,68,68,0.06); }
+.col-row { display: grid; grid-template-columns: 135px 1fr; gap: 8px; align-items: center; margin-bottom: 10px; }
+.col-row label { font-size: 11px; color: var(--muted); font-weight: 600; }
+.preview-scroll { overflow-x: auto; margin-top: 10px; -webkit-overflow-scrolling: touch; }
+table.preview { font-size: 11px; border-collapse: collapse; white-space: nowrap; }
+table.preview th { padding: 6px 10px; background: var(--bg3); color: var(--teal); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+table.preview td { padding: 5px 10px; border-top: 1px solid var(--border); color: var(--muted); }
+.hint-box { background: var(--bg3); border: 1px solid var(--border); border-left: 3px solid var(--purple); padding: 14px; margin-top: 14px; }
+.hint-title { font-size: 11px; font-weight: 700; color: var(--purple); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.hint-body  { font-size: 12px; color: var(--muted); line-height: 1.9; }
+
+/* ── PIXEL CORNER DECORATION ── */
+.px-corner {
+  position: relative;
+}
+.px-corner::before, .px-corner::after,
+.px-corner > .corner-br, .px-corner > .corner-tl {
+  content: '';
+  position: absolute;
+  width: 10px; height: 10px;
+  border: 2px solid var(--teal);
+}
+.px-corner::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.px-corner::after  { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+
+/* ── BLINKING CURSOR ── */
+.blink { animation: blink-cursor 1s step-end infinite; }
+@keyframes blink-cursor { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* pixel-style select arrow */
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0h4v4H0zM4 4h4v4H4zM8 0h4v4H8z' fill='%238892a4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
 </style>
 </head>
 <body>
 <div class="app">
+
+  <!-- HEADER -->
   <div class="header">
-    <h1>Car Costs</h1>
-    <div class="sub" id="header-sub">Track fuel, service &amp; yearly spending</div>
+    <div class="header-inner">
+      <div class="header-icon">🚗</div>
+      <div>
+        <h1>CAR COSTS</h1>
+        <div class="sub">Track fuel · service · spending</div>
+      </div>
+    </div>
   </div>
 
-  <!-- FUEL -->
+  <!-- ══════════════ FUEL TAB ══════════════ -->
   <div class="section active" id="sec-fuel">
-    <div class="card">
-      <div class="card-title">Add fill-up</div>
+
+    <!-- Pump Scanner Card -->
+    <div class="px-box px-corner" style="--accent: var(--yellow);">
+      <div class="section-label" style="--accent: var(--yellow);">📷 Pump Scanner</div>
+
+      <div id="setup-block">
+        <div class="setup-notice">
+          <strong>Setup required</strong><br>
+          Enter your Anthropic API key to enable the AI pump reader. Your key stays on this device only.
+        </div>
+        <div class="field">
+          <label>Anthropic API Key</label>
+          <input type="password" id="api-key-input" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="btn btn-secondary" onclick="saveKey()">▶ Save key &amp; enable scanner</button>
+      </div>
+
+      <div id="scanner-block" style="display:none;">
+        <div class="scan-zone" onclick="document.getElementById('camera-input').click()">
+          <span style="font-size:36px;display:block;margin-bottom:10px;">⛽</span>
+          <span class="scan-title">Tap to photograph pump</span>
+          <p class="scan-sub">Aim at the display showing total sale amount and gallons pumped</p>
+        </div>
+        <input type="file" id="camera-input" accept="image/*" capture="environment" onchange="photoSelected(this)">
+        <img id="pump-preview" class="scan-preview" alt="Pump photo">
+        <div class="ai-msg" id="ai-msg"></div>
+        <button class="btn btn-scan" id="read-btn" onclick="readPump()" style="display:none;">
+          ⚡ Read pump with AI
+        </button>
+        <div style="text-align:right;margin-top:10px;">
+          <button onclick="clearKey()" style="background:none;border:none;font-size:11px;color:var(--muted);cursor:pointer;">Change API key</button>
+        </div>
+      </div>
+
+      <div class="divider">or enter manually</div>
+    </div>
+
+    <!-- Fill-up form -->
+    <div class="px-box px-corner" style="--accent: var(--teal);">
+      <div class="section-label">⛽ Fill-up Details</div>
       <div class="field"><label>Date</label><input type="date" id="fuel-date"></div>
       <div class="row2">
         <div class="field"><label>Odometer (mi)</label><input type="number" id="fuel-odo" placeholder="45820" inputmode="decimal"></div>
-        <div class="field"><label>Gallons</label><input type="number" id="fuel-gal" step="0.01" placeholder="12.5" inputmode="decimal"></div>
+        <div class="field" id="wrap-gal"><label>Gallons</label><input type="number" id="fuel-gal" step="0.001" placeholder="12.500" inputmode="decimal"></div>
       </div>
       <div class="row2">
-        <div class="field"><label>Total cost ($)</label><input type="number" id="fuel-cost" step="0.01" placeholder="48.75" inputmode="decimal"></div>
-        <div class="field readonly"><label>Price / gal</label><input type="number" id="fuel-ppg" step="0.001" readonly placeholder="auto"></div>
+        <div class="field" id="wrap-cost"><label>Total cost ($)</label><input type="number" id="fuel-cost" step="0.01" placeholder="48.75" inputmode="decimal"></div>
+        <div class="field readonly"><label>Price / gal</label><input type="number" id="fuel-ppg" readonly placeholder="auto"></div>
       </div>
-      <button class="btn btn-blue" onclick="addFuel()">Add fill-up</button>
+      <button class="btn btn-primary" onclick="addFuel()">▶ Add Fill-up</button>
     </div>
+
+    <!-- Stats -->
     <div class="metrics">
-      <div class="metric"><div class="m-label">Avg economy</div><div class="m-value" id="avg-mpg">—</div><div class="m-unit">MPG</div></div>
-      <div class="metric"><div class="m-label">Fuel this year</div><div class="m-value" id="total-fuel-cost">—</div></div>
+      <div class="metric" style="--accent:var(--teal);">
+        <div class="m-label">Avg Economy</div>
+        <div class="m-value" id="avg-mpg">--</div>
+        <div class="m-unit">MPG</div>
+      </div>
+      <div class="metric" style="--accent:var(--yellow);">
+        <div class="m-label">Fuel This Year</div>
+        <div class="m-value" id="total-fuel-cost" style="font-size:14px;">--</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">Fill-up history</div>
-      <div id="fuel-log"><div class="empty">No fill-ups yet</div></div>
+
+    <!-- Log -->
+    <div class="px-box" style="--accent:var(--teal);">
+      <div class="section-label">📋 Fill-up History</div>
+      <div id="fuel-log"><div class="empty"><span class="empty-icon">⛽</span>No fill-ups logged yet</div></div>
     </div>
   </div>
 
-  <!-- SERVICE -->
+  <!-- ══════════════ SERVICE TAB ══════════════ -->
   <div class="section" id="sec-service">
-    <div class="card">
-      <div class="card-title">Add service / repair</div>
+    <div class="px-box px-corner" style="--accent:var(--pink);">
+      <div class="section-label" style="--accent:var(--pink);">🔧 New Service Entry</div>
       <div class="field"><label>Date</label><input type="date" id="maint-date"></div>
-      <div class="field"><label>Type</label>
+      <div class="field">
+        <label>Service Type</label>
         <select id="maint-type">
-          <option value="maintenance">Regular maintenance</option>
+          <option value="maintenance">Regular Maintenance</option>
           <option value="repair">Repair</option>
           <option value="tires">Tires</option>
-          <option value="inspection">Inspection / registration</option>
+          <option value="inspection">Inspection / Registration</option>
           <option value="other">Other</option>
         </select>
       </div>
-      <div class="field"><label>Description</label><input type="text" id="maint-desc" placeholder="Oil change, brake pads…"></div>
+      <div class="field"><label>Description</label><input type="text" id="maint-desc" placeholder="e.g. Oil change, brake pads…"></div>
       <div class="row2">
         <div class="field"><label>Odometer (mi)</label><input type="number" id="maint-odo" placeholder="optional" inputmode="decimal"></div>
         <div class="field"><label>Cost ($)</label><input type="number" id="maint-cost" step="0.01" placeholder="85.00" inputmode="decimal"></div>
       </div>
-      <button class="btn btn-blue" onclick="addMaint()">Add service</button>
+      <button class="btn btn-primary" onclick="addMaint()" style="background:var(--pink);border-color:#cc2d7a;color:var(--navy);">▶ Add Service Entry</button>
     </div>
+
     <div class="metrics">
-      <div class="metric"><div class="m-label">Service this year</div><div class="m-value" id="total-maint-cost">—</div></div>
-      <div class="metric"><div class="m-label">Total entries</div><div class="m-value" id="maint-count">0</div></div>
+      <div class="metric" style="--accent:var(--pink);">
+        <div class="m-label">Service This Year</div>
+        <div class="m-value" id="total-maint-cost" style="font-size:14px;color:var(--pink);">--</div>
+      </div>
+      <div class="metric" style="--accent:var(--purple);">
+        <div class="m-label">Total Entries</div>
+        <div class="m-value" id="maint-count" style="color:var(--purple);">0</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">Service history</div>
-      <div id="maint-log"><div class="empty">No service entries yet</div></div>
+
+    <div class="px-box" style="--accent:var(--pink);">
+      <div class="section-label" style="--accent:var(--pink);">📋 Service History</div>
+      <div id="maint-log"><div class="empty"><span class="empty-icon">🔧</span>No service entries yet</div></div>
     </div>
   </div>
 
-  <!-- DASHBOARD -->
+  <!-- ══════════════ DASHBOARD TAB ══════════════ -->
   <div class="section" id="sec-dashboard">
-    <div class="card">
-      <div class="big-total" id="dash-total">$0.00</div>
-      <div class="big-year">Total cost — <span id="dash-year-label">2025</span></div>
-      <div class="field" style="margin:0;"><select id="year-select" onchange="updateDashboard()"></select></div>
-    </div>
-    <div class="metrics">
-      <div class="metric"><div class="m-label">Fuel</div><div class="m-value" id="dash-fuel">$0</div></div>
-      <div class="metric"><div class="m-label">Service</div><div class="m-value" id="dash-service">$0</div></div>
-      <div class="metric"><div class="m-label">Cost per mile</div><div class="m-value" id="dash-cpm">—</div><div class="m-unit">$ / mi</div></div>
-      <div class="metric"><div class="m-label">Miles driven</div><div class="m-value" id="dash-miles">—</div><div class="m-unit">this year</div></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Monthly spending</div>
-      <div class="chart-wrap"><canvas id="monthly-chart"></canvas></div>
-      <div class="legend">
-        <span><span class="legend-dot" style="background:#007aff;"></span>Fuel</span>
-        <span><span class="legend-dot" style="background:#34c759;"></span>Service</span>
+
+    <div class="hero-card px-corner">
+      <div class="hero-eyebrow">TOTAL ANNUAL COST</div>
+      <div class="hero-total" id="dash-total">$0.00</div>
+      <div class="hero-year">Year: <span id="dash-year-label">2025</span></div>
+      <div class="field" style="margin:0;text-align:left;">
+        <select id="year-select" onchange="updateDashboard()"></select>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title">Where the money goes</div>
+
+    <div class="metrics">
+      <div class="metric" style="--accent:var(--yellow);">
+        <div class="m-label">Fuel</div>
+        <div class="m-value" id="dash-fuel" style="font-size:15px;color:var(--yellow);">$0</div>
+      </div>
+      <div class="metric" style="--accent:var(--pink);">
+        <div class="m-label">Service</div>
+        <div class="m-value" id="dash-service" style="font-size:15px;color:var(--pink);">$0</div>
+      </div>
+      <div class="metric" style="--accent:var(--teal);">
+        <div class="m-label">Cost / Mile</div>
+        <div class="m-value" id="dash-cpm" style="font-size:16px;">--</div>
+        <div class="m-unit">$ per mi</div>
+      </div>
+      <div class="metric" style="--accent:var(--purple);">
+        <div class="m-label">Miles Driven</div>
+        <div class="m-value" id="dash-miles" style="font-size:15px;color:var(--purple);">--</div>
+        <div class="m-unit">this year</div>
+      </div>
+    </div>
+
+    <div class="px-box" style="--accent:var(--teal);">
+      <div class="section-label">📊 Monthly Spending</div>
+      <div class="chart-wrap"><canvas id="monthly-chart"></canvas></div>
+      <div class="chart-legend">
+        <span><span class="l-dot" style="background:var(--yellow);"></span>Fuel</span>
+        <span><span class="l-dot" style="background:var(--pink);"></span>Service</span>
+      </div>
+    </div>
+
+    <div class="px-box" style="--accent:var(--purple);">
+      <div class="section-label" style="--accent:var(--purple);">🍩 Cost Breakdown</div>
       <div class="chart-wrap-sm"><canvas id="pie-chart"></canvas></div>
     </div>
   </div>
 
-  <!-- IMPORT -->
+  <!-- ══════════════ IMPORT TAB ══════════════ -->
   <div class="section" id="sec-import">
-    <div class="card">
-      <div class="card-title">Import from Google Sheets</div>
-      <p style="font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.6;">Paste a public share link to your Google Sheet. Your sheet must be set to <strong>Anyone with the link can view</strong>.</p>
+    <div class="px-box px-corner" style="--accent:var(--purple);">
+      <div class="section-label" style="--accent:var(--purple);">📥 Import from Google Sheets</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.8;">Paste your Google Sheets share link below. Make sure the sheet is set to <strong style="color:var(--white);">Anyone with the link can view</strong>.</p>
 
       <div class="steps">
         <div class="sdot sdot-active" id="sdot1">1</div>
@@ -234,395 +704,372 @@
       </div>
 
       <div id="step1">
-        <div class="field"><label>Google Sheets link</label>
-          <textarea id="sheet-url" rows="3" placeholder="https://docs.google.com/spreadsheets/d/…" style="font-size:14px;"></textarea>
+        <div class="field">
+          <label>Google Sheets link</label>
+          <textarea id="sheet-url" rows="3" placeholder="https://docs.google.com/spreadsheets/d/…" style="font-size:13px;line-height:1.6;resize:none;"></textarea>
         </div>
-        <button class="btn btn-blue" onclick="fetchSheet()">Fetch sheet data</button>
+        <button class="btn btn-primary" onclick="fetchSheet()" style="background:var(--purple);border-color:#7c3aed;">▶ Fetch Sheet Data</button>
         <div id="fetch-status"></div>
         <div class="hint-box">
           <div class="hint-title">How to share your sheet</div>
           <div class="hint-body">
             1. Open your sheet in Google Sheets<br>
-            2. Tap <strong>Share</strong> (top right)<br>
-            3. Tap <strong>Change to anyone with the link</strong><br>
+            2. Tap <strong style="color:var(--white);">Share</strong> (top right)<br>
+            3. Change to <strong style="color:var(--white);">Anyone with the link</strong><br>
             4. Copy the link and paste it above
           </div>
         </div>
       </div>
 
       <div id="step2" style="display:none;">
-        <p style="font-size:14px;color:var(--text2);margin-bottom:14px;line-height:1.5;">Match your sheet's columns to the right fields. The app has made its best guesses — adjust as needed.</p>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7;">Match your sheet columns to the right fields. The app has made its best guesses — adjust if needed.</p>
         <div id="col-mappings"></div>
         <div id="preview-area"></div>
-        <div class="row2" style="margin-top:12px;">
-          <button class="btn btn-outline" onclick="resetImport()">Back</button>
-          <button class="btn btn-blue" onclick="runImport()">Import</button>
+        <div class="row2" style="margin-top:14px;">
+          <button class="btn btn-pink" onclick="resetImport()">◀ Back</button>
+          <button class="btn btn-primary" onclick="runImport()" style="background:var(--purple);border-color:#7c3aed;">▶ Import Now</button>
         </div>
       </div>
 
       <div id="step3" style="display:none;">
-        <div class="status-box s-ok" id="import-result"></div>
-        <button class="btn btn-outline" style="margin-top:12px;" onclick="resetImport()">Import another sheet</button>
+        <div class="sbox s-ok" id="import-result"></div>
+        <button class="btn btn-secondary" style="margin-top:12px;" onclick="resetImport()">▶ Import another sheet</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Data management</div>
-      <p style="font-size:14px;color:var(--text2);margin-bottom:12px;">Remove all fuel and service data stored on this device.</p>
-      <button class="btn btn-red" onclick="clearAll()">Clear all data</button>
+    <div class="px-box" style="--accent:var(--red);">
+      <div class="section-label" style="--accent:var(--red);">⚠ Data Management</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7;">Permanently remove all fuel and service data stored on this device. This cannot be undone.</p>
+      <button class="btn btn-danger" onclick="clearAll()">✕ Clear all data</button>
     </div>
   </div>
 
-  <!-- TAB BAR -->
+  <!-- ══════════════ TAB BAR ══════════════ -->
   <div class="tabbar">
     <button class="tabbar-btn active" id="tb-fuel" onclick="showSection('fuel',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 22V8l7-6 7 6v14"/><path d="M9 22v-6h4v6"/><path d="M17 8h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><line x1="17" y1="13" x2="17" y2="22"/></svg>
-      Fuel
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+        <path d="M3 22V8l7-6 7 6v14"/><path d="M9 22v-6h4v6"/>
+        <path d="M17 8h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><line x1="17" y1="13" x2="17" y2="22"/>
+      </svg>
+      FUEL
     </button>
     <button class="tabbar-btn" id="tb-service" onclick="showSection('service',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-      Service
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+      SERVICE
     </button>
     <button class="tabbar-btn" id="tb-dashboard" onclick="showSection('dashboard',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      Dashboard
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      STATS
     </button>
     <button class="tabbar-btn" id="tb-import" onclick="showSection('import',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      Import
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      IMPORT
     </button>
   </div>
 </div>
 
 <script>
-let fuelLog = [], maintLog = [];
-try { fuelLog = JSON.parse(localStorage.getItem('cct_fuel') || '[]'); } catch(e){}
-try { maintLog = JSON.parse(localStorage.getItem('cct_maint') || '[]'); } catch(e){}
-let parsedRows = [], parsedHeaders = [];
-let monthlyChart = null, pieChart = null;
+// ── State ──────────────────────────────────────────────────────
+let fuelLog=[], maintLog=[];
+try{fuelLog=JSON.parse(localStorage.getItem('cct_fuel')||'[]');}catch(e){}
+try{maintLog=JSON.parse(localStorage.getItem('cct_maint')||'[]');}catch(e){}
+let parsedRows=[], parsedHeaders=[];
+let monthlyChart=null, pieChart=null;
+let capturedB64=null;
 
-function save() {
-  try { localStorage.setItem('cct_fuel', JSON.stringify(fuelLog)); localStorage.setItem('cct_maint', JSON.stringify(maintLog)); } catch(e){}
+function save(){try{localStorage.setItem('cct_fuel',JSON.stringify(fuelLog));localStorage.setItem('cct_maint',JSON.stringify(maintLog));}catch(e){}}
+
+// ── API Key ───────────────────────────────────────────────────
+function initKeyUI(){
+  const k=localStorage.getItem('cct_key')||'';
+  document.getElementById('setup-block').style.display=k?'none':'block';
+  document.getElementById('scanner-block').style.display=k?'block':'none';
+}
+function saveKey(){
+  const k=document.getElementById('api-key-input').value.trim();
+  if(!k.startsWith('sk-ant-')){alert('Invalid API key — it should start with sk-ant-');return;}
+  localStorage.setItem('cct_key',k);initKeyUI();
+}
+function clearKey(){
+  if(!confirm('Remove saved API key?'))return;
+  localStorage.removeItem('cct_key');
+  document.getElementById('api-key-input').value='';
+  initKeyUI();
 }
 
-function today() { return new Date().toISOString().split('T')[0]; }
-document.getElementById('fuel-date').value = today();
-document.getElementById('maint-date').value = today();
-
-document.getElementById('fuel-cost').addEventListener('input', calcPPG);
-document.getElementById('fuel-gal').addEventListener('input', calcPPG);
-function calcPPG() {
-  const c = parseFloat(document.getElementById('fuel-cost').value);
-  const g = parseFloat(document.getElementById('fuel-gal').value);
-  document.getElementById('fuel-ppg').value = (c && g) ? (c/g).toFixed(3) : '';
+// ── Camera ────────────────────────────────────────────────────
+function photoSelected(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const dataUrl=e.target.result;
+    const preview=document.getElementById('pump-preview');
+    preview.src=dataUrl;preview.classList.add('show');
+    capturedB64=dataUrl.split(',')[1];
+    document.getElementById('read-btn').style.display='flex';
+    setAI('','');
+  };
+  reader.readAsDataURL(file);
+}
+function setAI(type,msg){
+  const el=document.getElementById('ai-msg');
+  el.className='ai-msg';
+  if(!type){el.textContent='';return;}
+  el.classList.add('show','ai-'+type);
+  el.textContent=msg;
+}
+async function readPump(){
+  const key=localStorage.getItem('cct_key');
+  if(!key){alert('Save your API key first.');return;}
+  if(!capturedB64){alert('Take a photo first.');return;}
+  const btn=document.getElementById('read-btn');
+  btn.disabled=true;
+  setAI('working','⚡ Reading pump display… this takes a few seconds');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-calls':'true'},
+      body:JSON.stringify({
+        model:'claude-opus-4-5',max_tokens:200,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:'image/jpeg',data:capturedB64}},
+          {type:'text',text:'This is a photo of a gas pump display. Extract:\n1. Total sale amount in dollars\n2. Gallons pumped\n3. Price per gallon\n\nRespond ONLY with JSON: {"total": number|null, "gallons": number|null, "ppg": number|null}\nUse null for any value not clearly visible. No other text.'}
+        ]}]
+      })
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||'API error '+res.status);}
+    const data=await res.json();
+    const text=data.content?.[0]?.text||'';
+    let parsed;
+    try{parsed=JSON.parse(text.replace(/```json|```/g,'').trim());}
+    catch(e){throw new Error('Could not read the display — try a clearer shot.');}
+    const{total,gallons}=parsed;
+    const filled=[];
+    if(total!=null&&!isNaN(total)){
+      document.getElementById('fuel-cost').value=Number(total).toFixed(2);
+      const w=document.getElementById('wrap-cost');w.classList.add('filled');
+      setTimeout(()=>w.classList.remove('filled'),3500);
+      filled.push('$'+Number(total).toFixed(2)+' total');
+    }
+    if(gallons!=null&&!isNaN(gallons)){
+      document.getElementById('fuel-gal').value=Number(gallons).toFixed(3);
+      const w=document.getElementById('wrap-gal');w.classList.add('filled');
+      setTimeout(()=>w.classList.remove('filled'),3500);
+      filled.push(Number(gallons).toFixed(3)+' gal');
+    }
+    calcPPG();
+    if(filled.length){setAI('ok','✓ Filled in: '+filled.join(' · ')+'\nAdd your odometer reading then tap Add Fill-up.');}
+    else{setAI('fail','Could not read values. Make sure the pump display is fully visible and well-lit.');}
+  }catch(e){setAI('fail','⚠ '+e.message);}
+  btn.disabled=false;
 }
 
-function showSection(name, el) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tabbar-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('sec-' + name).classList.add('active');
+// ── Core ──────────────────────────────────────────────────────
+function today(){return new Date().toISOString().split('T')[0];}
+document.getElementById('fuel-date').value=today();
+document.getElementById('maint-date').value=today();
+document.getElementById('fuel-cost').addEventListener('input',calcPPG);
+document.getElementById('fuel-gal').addEventListener('input',calcPPG);
+function calcPPG(){
+  const c=parseFloat(document.getElementById('fuel-cost').value);
+  const g=parseFloat(document.getElementById('fuel-gal').value);
+  document.getElementById('fuel-ppg').value=(c&&g)?(c/g).toFixed(3):'';
+}
+
+function showSection(name,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tabbar-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
   el.classList.add('active');
-  if (name === 'dashboard') updateDashboard();
+  if(name==='dashboard')updateDashboard();
 }
 
-function addFuel() {
-  const date = document.getElementById('fuel-date').value;
-  const odo = parseFloat(document.getElementById('fuel-odo').value);
-  const gal = parseFloat(document.getElementById('fuel-gal').value);
-  const cost = parseFloat(document.getElementById('fuel-cost').value);
-  if (!date || isNaN(odo) || isNaN(gal) || isNaN(cost)) { alert('Please fill in date, odometer, gallons, and cost.'); return; }
-  fuelLog.push({ date, odo, gal, cost });
-  fuelLog.sort((a,b) => a.date.localeCompare(b.date));
-  save(); renderFuelLog(); updateFuelStats();
-  ['fuel-odo','fuel-gal','fuel-cost','fuel-ppg'].forEach(id => document.getElementById(id).value = '');
+function addFuel(){
+  const date=document.getElementById('fuel-date').value;
+  const odo=parseFloat(document.getElementById('fuel-odo').value);
+  const gal=parseFloat(document.getElementById('fuel-gal').value);
+  const cost=parseFloat(document.getElementById('fuel-cost').value);
+  if(!date||isNaN(odo)||isNaN(gal)||isNaN(cost)){alert('Please fill in date, odometer, gallons, and cost.');return;}
+  fuelLog.push({date,odo,gal,cost});
+  fuelLog.sort((a,b)=>a.date.localeCompare(b.date));
+  save();renderFuelLog();updateFuelStats();
+  ['fuel-odo','fuel-gal','fuel-cost','fuel-ppg'].forEach(id=>document.getElementById(id).value='');
+  capturedB64=null;
+  document.getElementById('pump-preview').classList.remove('show');
+  document.getElementById('read-btn').style.display='none';
+  setAI('','');
+  document.getElementById('camera-input').value='';
 }
 
-function addMaint() {
-  const date = document.getElementById('maint-date').value;
-  const type = document.getElementById('maint-type').value;
-  const desc = document.getElementById('maint-desc').value.trim();
-  const cost = parseFloat(document.getElementById('maint-cost').value);
-  const odoRaw = document.getElementById('maint-odo').value;
-  if (!date || !desc || isNaN(cost)) { alert('Please fill in date, description, and cost.'); return; }
-  maintLog.push({ date, type, desc, cost, odo: odoRaw ? parseFloat(odoRaw) : null });
-  maintLog.sort((a,b) => a.date.localeCompare(b.date));
-  save(); renderMaintLog(); updateMaintStats();
-  ['maint-desc','maint-cost','maint-odo'].forEach(id => document.getElementById(id).value = '');
+function addMaint(){
+  const date=document.getElementById('maint-date').value;
+  const type=document.getElementById('maint-type').value;
+  const desc=document.getElementById('maint-desc').value.trim();
+  const cost=parseFloat(document.getElementById('maint-cost').value);
+  const odoR=document.getElementById('maint-odo').value;
+  if(!date||!desc||isNaN(cost)){alert('Please fill in date, description, and cost.');return;}
+  maintLog.push({date,type,desc,cost,odo:odoR?parseFloat(odoR):null});
+  maintLog.sort((a,b)=>a.date.localeCompare(b.date));
+  save();renderMaintLog();updateMaintStats();
+  ['maint-desc','maint-cost','maint-odo'].forEach(id=>document.getElementById(id).value='');
 }
 
-function deleteFuel(i) { if(confirm('Remove this fill-up?')) { fuelLog.splice(i,1); save(); renderFuelLog(); updateFuelStats(); } }
-function deleteMaint(i) { if(confirm('Remove this entry?')) { maintLog.splice(i,1); save(); renderMaintLog(); updateMaintStats(); } }
+function deleteFuel(i){if(confirm('Remove this fill-up?')){fuelLog.splice(i,1);save();renderFuelLog();updateFuelStats();}}
+function deleteMaint(i){if(confirm('Remove this entry?')){maintLog.splice(i,1);save();renderMaintLog();updateMaintStats();}}
 
-function $$(n) { return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function fmtDate(d) { if(!d) return ''; const p=d.split('-'); return p.length===3 ? `${p[1]}/${p[2]}/${p[0]}` : d; }
+function $$(n){return'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtDate(d){if(!d)return'';const p=d.split('-');return p.length===3?`${p[1]}/${p[2]}/${p[0]}`:d;}
+const TC={maintenance:'b-maint',repair:'b-repair',tires:'b-maint',inspection:'b-other',other:'b-other',fuel:'b-fuel'};
 
-const typeClass = { maintenance:'b-maint', repair:'b-repair', tires:'b-maint', inspection:'b-other', other:'b-other', fuel:'b-fuel' };
-
-function renderFuelLog() {
-  const el = document.getElementById('fuel-log');
-  if (!fuelLog.length) { el.innerHTML='<div class="empty">No fill-ups yet</div>'; return; }
-  el.innerHTML = [...fuelLog].reverse().map((f,ri) => {
-    const i = fuelLog.length-1-ri;
-    const ppg = f.gal > 0 ? (f.cost/f.gal).toFixed(3) : '—';
-    return `<div class="log-item">
-      <div>
-        <div class="li-main">${Number(f.odo).toLocaleString()} mi <span class="badge b-fuel">$${ppg}/gal</span></div>
-        <div class="li-sub">${fmtDate(f.date)} · ${Number(f.gal).toFixed(2)} gal</div>
-      </div>
-      <div style="display:flex;align-items:center;">
-        <div class="li-cost">${$$(f.cost)}</div>
-        <button class="li-del" onclick="deleteFuel(${i})">×</button>
-      </div>
-    </div>`;
+function renderFuelLog(){
+  const el=document.getElementById('fuel-log');
+  if(!fuelLog.length){el.innerHTML='<div class="empty"><span class="empty-icon">⛽</span>No fill-ups logged yet</div>';return;}
+  el.innerHTML=[...fuelLog].reverse().map((f,ri)=>{
+    const i=fuelLog.length-1-ri;
+    const ppg=f.gal>0?(f.cost/f.gal).toFixed(3):'--';
+    return`<div class="log-item"><div class="log-left"><div class="li-main">${Number(f.odo).toLocaleString()} mi <span class="badge b-fuel">$${ppg}/gal</span></div><div class="li-sub">${fmtDate(f.date)} &middot; ${Number(f.gal).toFixed(3)} gal</div></div><div class="li-cost">${$$(f.cost)}</div><button class="li-del" onclick="deleteFuel(${i})">×</button></div>`;
   }).join('');
 }
 
-function renderMaintLog() {
-  const el = document.getElementById('maint-log');
-  if (!maintLog.length) { el.innerHTML='<div class="empty">No service entries yet</div>'; return; }
-  el.innerHTML = [...maintLog].reverse().map((m,ri) => {
-    const i = maintLog.length-1-ri;
-    return `<div class="log-item">
-      <div>
-        <div class="li-main">${m.desc} <span class="badge ${typeClass[m.type]||'b-other'}">${m.type}</span></div>
-        <div class="li-sub">${fmtDate(m.date)}${m.odo ? ' · '+Number(m.odo).toLocaleString()+' mi' : ''}</div>
-      </div>
-      <div style="display:flex;align-items:center;">
-        <div class="li-cost">${$$(m.cost)}</div>
-        <button class="li-del" onclick="deleteMaint(${i})">×</button>
-      </div>
-    </div>`;
+function renderMaintLog(){
+  const el=document.getElementById('maint-log');
+  if(!maintLog.length){el.innerHTML='<div class="empty"><span class="empty-icon">🔧</span>No service entries yet</div>';return;}
+  el.innerHTML=[...maintLog].reverse().map((m,ri)=>{
+    const i=maintLog.length-1-ri;
+    return`<div class="log-item"><div class="log-left"><div class="li-main">${m.desc} <span class="badge ${TC[m.type]||'b-other'}">${m.type}</span></div><div class="li-sub">${fmtDate(m.date)}${m.odo?' &middot; '+Number(m.odo).toLocaleString()+' mi':''}</div></div><div class="li-cost">${$$(m.cost)}</div><button class="li-del" onclick="deleteMaint(${i})">×</button></div>`;
   }).join('');
 }
 
-function updateFuelStats() {
-  const yr = new Date().getFullYear().toString();
-  const yf = fuelLog.filter(f => f.date.startsWith(yr));
-  document.getElementById('total-fuel-cost').textContent = yf.length ? $$(yf.reduce((s,f)=>s+f.cost,0)) : '—';
-  if (fuelLog.length >= 2) {
-    const sorted = [...fuelLog].sort((a,b)=>a.date.localeCompare(b.date));
+function updateFuelStats(){
+  const yr=new Date().getFullYear().toString();
+  const yf=fuelLog.filter(f=>f.date.startsWith(yr));
+  document.getElementById('total-fuel-cost').textContent=yf.length?$$(yf.reduce((s,f)=>s+f.cost,0)):'--';
+  if(fuelLog.length>=2){
+    const sorted=[...fuelLog].sort((a,b)=>a.date.localeCompare(b.date));
     let mi=0,gal=0;
-    for (let i=1;i<sorted.length;i++) { const m=sorted[i].odo-sorted[i-1].odo; if(m>0){mi+=m;gal+=sorted[i].gal;} }
-    document.getElementById('avg-mpg').textContent = gal>0 ? (mi/gal).toFixed(1) : '—';
-  } else { document.getElementById('avg-mpg').textContent='—'; }
+    for(let i=1;i<sorted.length;i++){const m=sorted[i].odo-sorted[i-1].odo;if(m>0){mi+=m;gal+=sorted[i].gal;}}
+    document.getElementById('avg-mpg').textContent=gal>0?(mi/gal).toFixed(1):'--';
+  }else{document.getElementById('avg-mpg').textContent='--';}
 }
 
-function updateMaintStats() {
-  const yr = new Date().getFullYear().toString();
-  const ym = maintLog.filter(m => m.date.startsWith(yr));
-  document.getElementById('total-maint-cost').textContent = ym.length ? $$(ym.reduce((s,m)=>s+m.cost,0)) : '—';
-  document.getElementById('maint-count').textContent = maintLog.length;
+function updateMaintStats(){
+  const yr=new Date().getFullYear().toString();
+  const ym=maintLog.filter(m=>m.date.startsWith(yr));
+  document.getElementById('total-maint-cost').textContent=ym.length?$$(ym.reduce((s,m)=>s+m.cost,0)):'--';
+  document.getElementById('maint-count').textContent=maintLog.length;
 }
 
-function getYears() {
-  const y = new Set();
+function getYears(){
+  const y=new Set();
   fuelLog.forEach(f=>y.add(f.date.split('-')[0]));
   maintLog.forEach(m=>y.add(m.date.split('-')[0]));
-  if (!y.size) y.add(new Date().getFullYear().toString());
-  return [...y].sort().reverse();
+  if(!y.size)y.add(new Date().getFullYear().toString());
+  return[...y].sort().reverse();
 }
 
-function updateDashboard() {
-  const sel = document.getElementById('year-select');
-  const years = getYears();
-  const cur = sel.value;
-  sel.innerHTML = years.map(y=>`<option value="${y}"${y===cur?'selected':''}>${y}</option>`).join('');
-  const year = sel.value || years[0];
-  document.getElementById('dash-year-label').textContent = year;
-  const yf = fuelLog.filter(f=>f.date.startsWith(year));
-  const ym = maintLog.filter(m=>m.date.startsWith(year));
-  const ft = yf.reduce((s,f)=>s+f.cost,0);
-  const mt = ym.reduce((s,m)=>s+m.cost,0);
-  const gt = ft+mt;
-  document.getElementById('dash-total').textContent = $$(gt);
-  document.getElementById('dash-fuel').textContent = $$(ft);
-  document.getElementById('dash-service').textContent = $$(mt);
-  const sortedF = [...yf].sort((a,b)=>a.date.localeCompare(b.date));
-  if (sortedF.length>=2) {
-    const mi = sortedF[sortedF.length-1].odo - sortedF[0].odo;
-    document.getElementById('dash-miles').textContent = mi>0 ? mi.toLocaleString() : '—';
-    document.getElementById('dash-cpm').textContent = (mi>0&&gt>0) ? (gt/mi).toFixed(2) : '—';
-  } else { document.getElementById('dash-miles').textContent='—'; document.getElementById('dash-cpm').textContent='—'; }
+function updateDashboard(){
+  const sel=document.getElementById('year-select');
+  const years=getYears();const cur=sel.value;
+  sel.innerHTML=years.map(y=>`<option value="${y}"${y===cur?'selected':''}>${y}</option>`).join('');
+  const year=sel.value||years[0];
+  document.getElementById('dash-year-label').textContent=year;
+  const yf=fuelLog.filter(f=>f.date.startsWith(year));
+  const ym=maintLog.filter(m=>m.date.startsWith(year));
+  const ft=yf.reduce((s,f)=>s+f.cost,0);
+  const mt=ym.reduce((s,m)=>s+m.cost,0);
+  const gt=ft+mt;
+  document.getElementById('dash-total').textContent=$$(gt);
+  document.getElementById('dash-fuel').textContent=$$(ft);
+  document.getElementById('dash-service').textContent=$$(mt);
+  const sf=[...yf].sort((a,b)=>a.date.localeCompare(b.date));
+  if(sf.length>=2){const mi=sf[sf.length-1].odo-sf[0].odo;document.getElementById('dash-miles').textContent=mi>0?mi.toLocaleString():'--';document.getElementById('dash-cpm').textContent=(mi>0&&gt>0)?(gt/mi).toFixed(2):'--';}
+  else{document.getElementById('dash-miles').textContent='--';document.getElementById('dash-cpm').textContent='--';}
 
   const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const fb=new Array(12).fill(0), mb=new Array(12).fill(0);
+  const fb=new Array(12).fill(0),mb=new Array(12).fill(0);
   yf.forEach(f=>{fb[parseInt(f.date.split('-')[1])-1]+=f.cost;});
   ym.forEach(m=>{mb[parseInt(m.date.split('-')[1])-1]+=m.cost;});
 
-  if (monthlyChart) monthlyChart.destroy();
-  monthlyChart = new Chart(document.getElementById('monthly-chart'),{
+  if(monthlyChart)monthlyChart.destroy();
+  monthlyChart=new Chart(document.getElementById('monthly-chart'),{
     type:'bar',
-    data:{labels:months,datasets:[{label:'Fuel',data:fb,backgroundColor:'#007aff',borderRadius:4},{label:'Service',data:mb,backgroundColor:'#34c759',borderRadius:4}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11},autoSkip:false,maxRotation:0}},y:{stacked:true,ticks:{font:{size:11},callback:v=>'$'+Math.round(v)}}}}
+    data:{labels:months,datasets:[
+      {label:'Fuel',data:fb,backgroundColor:'#f5d020',borderRadius:0,borderSkipped:false},
+      {label:'Service',data:mb,backgroundColor:'#ff6eb4',borderRadius:0,borderSkipped:false}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+$$(ctx.raw)}}},
+      scales:{
+        x:{stacked:true,grid:{color:'rgba(42,51,72,0.6)'},ticks:{color:'#8892a4',font:{size:10},autoSkip:false,maxRotation:0}},
+        y:{stacked:true,grid:{color:'rgba(42,51,72,0.6)'},ticks:{color:'#8892a4',font:{size:10},callback:v=>'$'+Math.round(v)}}
+      }
+    }
   });
 
-  if (pieChart) pieChart.destroy();
-  if (gt > 0) {
-    const byType={};
-    ym.forEach(m=>{byType[m.type]=(byType[m.type]||0)+m.cost;});
-    const labels=['Fuel',...Object.keys(byType)];
-    const data=[ft,...Object.values(byType)];
-    const colors=['#007aff','#34c759','#ff9500','#ff3b30','#5856d6','#5ac8fa'];
-    pieChart = new Chart(document.getElementById('pie-chart'),{
+  if(pieChart)pieChart.destroy();
+  if(gt>0){
+    const byT={};ym.forEach(m=>{byT[m.type]=(byT[m.type]||0)+m.cost;});
+    const labels=['Fuel',...Object.keys(byT)];
+    const data=[ft,...Object.values(byT)];
+    const colors=['#f5d020','#00e5c8','#ff4444','#ff6eb4','#a855f7','#39ff14'];
+    pieChart=new Chart(document.getElementById('pie-chart'),{
       type:'doughnut',
-      data:{labels,datasets:[{data,backgroundColor:colors.slice(0,labels.length),borderWidth:0}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:12},boxWidth:12,padding:10}},tooltip:{callbacks:{label:ctx=>` ${$$(ctx.raw)} (${Math.round(ctx.raw/gt*100)}%)`}}}}
+      data:{labels,datasets:[{data,backgroundColor:colors.slice(0,labels.length),borderWidth:3,borderColor:'#161b22'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#8892a4',font:{size:11},boxWidth:12,padding:10}},tooltip:{callbacks:{label:ctx=>` ${$$(ctx.raw)} (${Math.round(ctx.raw/gt*100)}%)`}}}}
     });
   }
 }
 
-// ---- IMPORT ----
-function sheetToCsvUrl(url) {
-  const m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  if (!m) return null;
-  return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv`;
+// ── Import ────────────────────────────────────────────────────
+function sheetToCsv(url){const m=url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);return m?`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv`:null;}
+async function fetchSheet(){
+  const raw=document.getElementById('sheet-url').value.trim();
+  const csvUrl=sheetToCsv(raw);
+  const statusEl=document.getElementById('fetch-status');
+  if(!csvUrl){statusEl.innerHTML='<div class="sbox s-err">Could not parse that URL.</div>';return;}
+  statusEl.innerHTML='<div class="sbox s-info">⚡ Fetching your sheet…</div>';
+  try{
+    const res=await fetch(csvUrl);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const text=await res.text();
+    const rows=parseCSV(text);
+    if(rows.length<2)throw new Error('Sheet appears empty.');
+    parsedHeaders=rows[0];parsedRows=rows.slice(1).filter(r=>r.some(c=>c.trim()));
+    statusEl.innerHTML='';setStep(2);buildMapper();
+  }catch(e){statusEl.innerHTML=`<div class="sbox s-err">⚠ Could not fetch sheet. Make sure sharing is set to "Anyone with the link."<br><small style="opacity:0.7;">${e.message}</small></div>`;}
 }
-
-async function fetchSheet() {
-  const raw = document.getElementById('sheet-url').value.trim();
-  const csvUrl = sheetToCsvUrl(raw);
-  const statusEl = document.getElementById('fetch-status');
-  if (!csvUrl) { statusEl.innerHTML='<div class="status-box s-err">Could not parse that URL. Make sure it\'s a Google Sheets link.</div>'; return; }
-  statusEl.innerHTML='<div class="status-box s-info">Fetching your sheet…</div>';
-  try {
-    const res = await fetch(csvUrl);
-    if (!res.ok) throw new Error('HTTP '+res.status);
-    const text = await res.text();
-    const rows = parseCSV(text);
-    if (rows.length < 2) throw new Error('Sheet appears to be empty.');
-    parsedHeaders = rows[0];
-    parsedRows = rows.slice(1).filter(r => r.some(c => c.trim()));
-    statusEl.innerHTML='';
-    setStep(2);
-    buildMapper();
-  } catch(e) {
-    statusEl.innerHTML=`<div class="status-box s-err">Could not fetch sheet. Make sure sharing is set to "Anyone with the link can view."<br><br><small>${e.message}</small></div>`;
-  }
-}
-
-function parseCSV(text) {
-  const rows=[]; let row=[],cell='',inQ=false;
-  for (let i=0;i<text.length;i++) {
-    const c=text[i];
-    if(inQ){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')inQ=false;else cell+=c;}
-    else{if(c==='"')inQ=true;else if(c===','){row.push(cell.trim());cell='';}else if(c==='\n'||(c==='\r'&&text[i+1]==='\n')){if(c==='\r')i++;row.push(cell.trim());rows.push(row);row=[];cell='';}else cell+=c;}
-  }
+function parseCSV(text){
+  const rows=[];let row=[],cell='',inQ=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(inQ){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')inQ=false;else cell+=c;}else{if(c==='"')inQ=true;else if(c===','){row.push(cell.trim());cell='';}else if(c==='\n'||(c==='\r'&&text[i+1]==='\n')){if(c==='\r')i++;row.push(cell.trim());rows.push(row);row=[];cell='';}else cell+=c;}}
   if(cell||row.length){row.push(cell.trim());rows.push(row);}
   return rows;
 }
+const FIELDS=[{key:'date',label:'Date',required:true},{key:'type',label:'Type (fuel/maintenance…)',required:false},{key:'desc',label:'Description',required:false},{key:'odo',label:'Odometer (mi)',required:false},{key:'gallons',label:'Gallons (fuel only)',required:false},{key:'cost',label:'Cost ($)',required:true}];
+function guessCol(key,hdrs){const h=hdrs.map(x=>x.toLowerCase());const map={date:['date','day','fill date','service date'],type:['type','category','kind'],desc:['description','desc','notes','detail','service','item'],odo:['odometer','odo','mileage','miles'],gallons:['gallons','gal','volume'],cost:['cost','amount','price','total','paid','$']};for(const g of(map[key]||[])){const idx=h.findIndex(x=>x.includes(g));if(idx>=0)return idx;}return -1;}
+function buildMapper(){const c=document.getElementById('col-mappings');c.innerHTML='<p style="font-size:12px;font-weight:700;color:var(--white);margin-bottom:12px;">Match your columns</p>';FIELDS.forEach(f=>{const g=guessCol(f.key,parsedHeaders);const opts=parsedHeaders.map((h,i)=>`<option value="${i}"${i===g?'selected':''}>${h}</option>`).join('');c.innerHTML+=`<div class="col-row"><label>${f.label}${f.required?' *':''}</label><div class="field" style="margin:0;"><select id="map-${f.key}"><option value="-1">— skip —</option>${opts}</select></div></div>`;});c.innerHTML+='<p style="font-size:11px;color:var(--muted);margin-top:8px;">* required</p>';buildPreview();}
+function buildPreview(){const a=document.getElementById('preview-area');const s=parsedRows.slice(0,3);if(!s.length)return;a.innerHTML=`<p style="font-size:12px;font-weight:700;color:var(--white);margin:16px 0 8px;">Preview (first 3 rows)</p><div class="preview-scroll"><table class="preview"><thead><tr>${parsedHeaders.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${s.map(r=>`<tr>${parsedHeaders.map((_,i)=>`<td>${r[i]||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+function getMap(){const m={};FIELDS.forEach(f=>{const el=document.getElementById('map-'+f.key);m[f.key]=el?parseInt(el.value):-1;});return m;}
+function parseFlexDate(s){if(!s)return null;s=s.trim();let d=new Date(s);if(!isNaN(d))return d.toISOString().split('T')[0];const p=s.split(/[\/\-\.]/);if(p.length===3){let[a,b,c]=p.map(Number);if(a>31)return`${String(a).padStart(4,'0')}-${String(b).padStart(2,'0')}-${String(c).padStart(2,'0')}`;if(c>31)return`${String(c).padStart(4,'0')}-${String(a).padStart(2,'0')}-${String(b).padStart(2,'0')}`;}return null;}
+function guessType(tv,dv){const t=(tv||'').toLowerCase(),d=(dv||'').toLowerCase();if(t.includes('fuel')||t.includes('gas')||t.includes('petrol')||d.includes('fuel')||d.includes('gas')||d.includes('fill'))return'fuel';if(t.includes('repair')||d.includes('repair'))return'repair';if(t.includes('tire')||d.includes('tire'))return'tires';if(t.includes('inspect')||t.includes('registr'))return'inspection';if(t.includes('maint')||t.includes('service')||t.includes('oil'))return'maintenance';return null;}
+function runImport(){const m=getMap();if(m.date<0){alert('Please map the Date column.');return;}if(m.cost<0){alert('Please map the Cost column.');return;}let fa=0,ma=0,sk=0;parsedRows.forEach(row=>{const date=parseFlexDate(row[m.date]||'');const cost=parseFloat((row[m.cost]||'').replace(/[$,]/g,''));if(!date||isNaN(cost)||cost<=0){sk++;return;}const tv=m.type>=0?row[m.type]||'':'';const dv=m.desc>=0?row[m.desc]||'':'';const gal=parseFloat(m.gallons>=0?row[m.gallons]||'':'');const odo=parseFloat((m.odo>=0?row[m.odo]||'':'').replace(/,/g,''));const et=guessType(tv,dv);if(et==='fuel'||(!et&&!isNaN(gal)&&gal>0)){fuelLog.push({date,odo:isNaN(odo)?0:odo,gal:isNaN(gal)?0:gal,cost});fa++;}else{maintLog.push({date,type:et||'other',desc:dv||tv||'Imported entry',cost,odo:isNaN(odo)?null:odo});ma++;}});fuelLog.sort((a,b)=>a.date.localeCompare(b.date));maintLog.sort((a,b)=>a.date.localeCompare(b.date));save();renderFuelLog();renderMaintLog();updateFuelStats();updateMaintStats();document.getElementById('import-result').textContent=`✓ Imported ${fa} fill-up${fa!==1?'s':''} and ${ma} service entr${ma!==1?'ies':'y'}.${sk>0?' '+sk+' rows skipped (missing date or cost).':''}`;setStep(3);}
+function setStep(n){[1,2,3].forEach(i=>{document.getElementById('step'+i).style.display=i===n?'block':'none';const dot=document.getElementById('sdot'+i);if(i<n){dot.className='sdot sdot-done';dot.textContent='✓';}else if(i===n){dot.className='sdot sdot-active';dot.textContent=i;}else{dot.className='sdot sdot-pending';dot.textContent=i;}});}
+function resetImport(){document.getElementById('sheet-url').value='';document.getElementById('fetch-status').innerHTML='';parsedRows=[];parsedHeaders=[];setStep(1);}
+function clearAll(){if(!confirm('Clear ALL fuel and service data? This cannot be undone.'))return;fuelLog=[];maintLog=[];save();renderFuelLog();renderMaintLog();updateFuelStats();updateMaintStats();}
 
-const FIELDS=[
-  {key:'date',label:'Date',required:true},
-  {key:'type',label:'Type (fuel / maintenance / repair…)',required:false},
-  {key:'desc',label:'Description / notes',required:false},
-  {key:'odo',label:'Odometer (mi)',required:false},
-  {key:'gallons',label:'Gallons (fuel only)',required:false},
-  {key:'cost',label:'Cost ($)',required:true},
-];
-
-function guessCol(key,hdrs) {
-  const h=hdrs.map(x=>x.toLowerCase());
-  const map={date:['date','day','fill date','service date','when'],type:['type','category','kind','entry type'],desc:['description','desc','notes','note','detail','service','what','item'],odo:['odometer','odo','mileage','miles','odometer reading'],gallons:['gallons','gal','volume','liters','litres','qty'],cost:['cost','amount','price','total','paid','$','dollars','spent']};
-  for(const g of(map[key]||[])){const idx=h.findIndex(x=>x.includes(g));if(idx>=0)return idx;}
-  return -1;
-}
-
-function buildMapper() {
-  const c=document.getElementById('col-mappings');
-  c.innerHTML='<div style="font-size:13px;font-weight:600;margin-bottom:12px;">Map your columns</div>';
-  FIELDS.forEach(f=>{
-    const g=guessCol(f.key,parsedHeaders);
-    const opts=parsedHeaders.map((h,i)=>`<option value="${i}"${i===g?'selected':''}>${h}</option>`).join('');
-    c.innerHTML+=`<div class="col-row"><label>${f.label}${f.required?' *':''}</label><select id="map-${f.key}"><option value="-1">— skip —</option>${opts}</select></div>`;
-  });
-  c.innerHTML+='<div style="font-size:12px;color:var(--text2);margin-top:4px;">* required</div>';
-  buildPreview();
-}
-
-function buildPreview() {
-  const area=document.getElementById('preview-area');
-  const sample=parsedRows.slice(0,3);
-  if(!sample.length)return;
-  area.innerHTML=`<div style="font-size:13px;font-weight:600;margin:16px 0 8px;">Preview (first 3 rows)</div><div class="preview-scroll"><table class="preview"><thead><tr>${parsedHeaders.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${sample.map(r=>`<tr>${parsedHeaders.map((_,i)=>`<td>${r[i]||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-
-function getMap() {
-  const m={};
-  FIELDS.forEach(f=>{const el=document.getElementById('map-'+f.key);m[f.key]=el?parseInt(el.value):-1;});
-  return m;
-}
-
-function parseFlexDate(s) {
-  if(!s)return null; s=s.trim();
-  let d=new Date(s); if(!isNaN(d))return d.toISOString().split('T')[0];
-  const p=s.split(/[\/\-\.]/);
-  if(p.length===3){let[a,b,c]=p.map(Number);
-    if(a>31)return`${String(a).padStart(4,'0')}-${String(b).padStart(2,'0')}-${String(c).padStart(2,'0')}`;
-    if(c>31)return`${String(c).padStart(4,'0')}-${String(a).padStart(2,'0')}-${String(b).padStart(2,'0')}`;}
-  return null;
-}
-
-function guessType(tv,dv) {
-  const t=(tv||'').toLowerCase(), d=(dv||'').toLowerCase();
-  if(t.includes('fuel')||t.includes('gas')||t.includes('petrol')||d.includes('fuel')||d.includes('gas')||d.includes('fill'))return'fuel';
-  if(t.includes('repair')||d.includes('repair'))return'repair';
-  if(t.includes('tire')||d.includes('tire'))return'tires';
-  if(t.includes('inspect')||t.includes('registr'))return'inspection';
-  if(t.includes('maint')||t.includes('service')||t.includes('oil'))return'maintenance';
-  return null;
-}
-
-function runImport() {
-  const m=getMap();
-  if(m.date<0){alert('Please map the Date column.');return;}
-  if(m.cost<0){alert('Please map the Cost column.');return;}
-  let fa=0,ma=0,sk=0;
-  parsedRows.forEach(row=>{
-    const date=parseFlexDate(row[m.date]||'');
-    const cost=parseFloat((row[m.cost]||'').replace(/[$,]/g,''));
-    if(!date||isNaN(cost)||cost<=0){sk++;return;}
-    const tv=m.type>=0?row[m.type]||'':'';
-    const dv=m.desc>=0?row[m.desc]||'':'';
-    const gal=parseFloat(m.gallons>=0?row[m.gallons]||'':'');
-    const odo=parseFloat((m.odo>=0?row[m.odo]||'':'').replace(/,/g,''));
-    const et=guessType(tv,dv);
-    if(et==='fuel'||(!et&&!isNaN(gal)&&gal>0)){
-      fuelLog.push({date,odo:isNaN(odo)?0:odo,gal:isNaN(gal)?0:gal,cost});fa++;
-    } else {
-      maintLog.push({date,type:et||'other',desc:dv||tv||'Imported entry',cost,odo:isNaN(odo)?null:odo});ma++;
-    }
-  });
-  fuelLog.sort((a,b)=>a.date.localeCompare(b.date));
-  maintLog.sort((a,b)=>a.date.localeCompare(b.date));
-  save(); renderFuelLog(); renderMaintLog(); updateFuelStats(); updateMaintStats();
-  document.getElementById('import-result').textContent=`Done! Imported ${fa} fuel fill-up${fa!==1?'s':''} and ${ma} service entr${ma!==1?'ies':'y'}.${sk>0?' '+sk+' rows skipped (missing date or cost).':''}`;
-  setStep(3);
-}
-
-function setStep(n) {
-  [1,2,3].forEach(i=>{
-    document.getElementById('step'+i).style.display=i===n?'block':'none';
-    const dot=document.getElementById('sdot'+i);
-    if(i<n){dot.className='sdot sdot-done';dot.textContent='✓';}
-    else if(i===n){dot.className='sdot sdot-active';dot.textContent=i;}
-    else{dot.className='sdot sdot-pending';dot.textContent=i;}
-  });
-}
-
-function resetImport() {
-  document.getElementById('sheet-url').value='';
-  document.getElementById('fetch-status').innerHTML='';
-  parsedRows=[]; parsedHeaders=[];
-  setStep(1);
-}
-
-function clearAll() {
-  if(!confirm('Clear ALL fuel and service data? This cannot be undone.'))return;
-  fuelLog=[]; maintLog=[]; save();
-  renderFuelLog(); renderMaintLog(); updateFuelStats(); updateMaintStats();
-}
-
-renderFuelLog(); renderMaintLog(); updateFuelStats(); updateMaintStats(); updateDashboard();
+// ── Init ──────────────────────────────────────────────────────
+initKeyUI();
+renderFuelLog();renderMaintLog();updateFuelStats();updateMaintStats();updateDashboard();
 </script>
 </body>
 </html>
